@@ -1,0 +1,18 @@
+{
+  "ignore": [
+    "baileys_auth/**",
+    "node_modules/**",
+    "uploads/**",
+    "tokens/**",
+    "build/**"
+  ],
+  "watch": [
+    "*.js",
+    "controllers/**/*.js",
+    "routes/**/*.js",
+    "models/**/*.js",
+    "utils/**/*.js",
+    "queues/**/*.js"
+  ]
+}
+

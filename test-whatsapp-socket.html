@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Socket Test</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .status {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .connected { background-color: #d4edda; color: #155724; }
+        .disconnected { background-color: #f8d7da; color: #721c24; }
+        .connecting { background-color: #fff3cd; color: #856404; }
+        .reconnecting { background-color: #d1ecf1; color: #0c5460; }
+        .log {
+            background-color: #f5f5f5;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 3px solid #007bff;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <h1>WhatsApp Socket.IO Test</h1>
+    
+    <div>
+        <label>User ID: <input type="number" id="userId" value="1"></label>
+        <button onclick="connectSocket()">Connect Socket</button>
+        <button onclick="registerUser()">Register User</button>
+        <button onclick="getQRCode()">Get QR Code</button>
+        <button onclick="getStatus()">Get Status</button>
+    </div>
+
+    <div id="status" class="status disconnected">
+        Status: Disconnected
+    </div>
+
+    <div>
+        <h3>QR Code:</h3>
+        <div id="qrCode" style="word-break: break-all; padding: 10px; background: #f0f0f0;"></div>
+    </div>
+
+    <div>
+        <h3>Logs:</h3>
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        let socket = null;
+        const serverUrl = 'http://localhost:8080'; // Change this to your server URL
+        const token = 'YOUR_JWT_TOKEN_HERE'; // Replace with actual token
+
+        function log(message) {
+            const logsDiv = document.getElementById('logs');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log';
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logsDiv.insertBefore(logEntry, logsDiv.firstChild);
+        }
+
+        function updateStatus(status) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${status}`;
+            statusDiv.textContent = `Status: ${status.toUpperCase()}`;
+            log(`Status updated: ${status}`);
+        }
+
+        function connectSocket() {
+            if (socket) {
+                log('Socket already connected');
+                return;
+            }
+
+            log('Connecting to Socket.IO server...');
+            socket = io(serverUrl);
+
+            socket.on('connect', () => {
+                log(`✅ Socket.IO connected! Socket ID: ${socket.id}`);
+            });
+
+            socket.on('disconnect', () => {
+                log('❌ Socket.IO disconnected');
+                socket = null;
+            });
+
+            socket.on('whatsapp-status', (data) => {
+                log(`📱 WhatsApp status received: ${JSON.stringify(data)}`);
+                updateStatus(data.status);
+            });
+
+            socket.on('whatsapp-qr', (data) => {
+                log(`📱 WhatsApp QR received`);
+                document.getElementById('qrCode').textContent = data.qr;
+            });
+        }
+
+        function registerUser() {
+            if (!socket) {
+                log('❌ Socket not connected! Click "Connect Socket" first');
+                return;
+            }
+
+            const userId = document.getElementById('userId').value;
+            log(`Registering user ${userId}...`);
+            socket.emit('register', parseInt(userId));
+        }
+
+        async function getQRCode() {
+            const userId = document.getElementById('userId').value;
+            log(`Fetching QR code for user ${userId}...`);
+
+            try {
+                const response = await fetch(`${serverUrl}/api/v1/whatsapp/`, {
+                    headers: {
+                        'smsauthorization': `Bearer ${token}`,
+                        'x-year': '2025'
+                    }
+                });
+
+                const data = await response.json();
+                log(`QR Code response: ${JSON.stringify(data)}`);
+                
+                if (data.qr) {
+                    document.getElementById('qrCode').textContent = data.qr;
+                } else {
+                    document.getElementById('qrCode').textContent = data.message || 'No QR code';
+                }
+            } catch (err) {
+                log(`❌ Error: ${err.message}`);
+            }
+        }
+
+        async function getStatus() {
+            const userId = document.getElementById('userId').value;
+            log(`Fetching status for user ${userId}...`);
+
+            try {
+                const response = await fetch(`${serverUrl}/api/v1/whatsapp/status`, {
+                    headers: {
+                        'smsauthorization': `Bearer ${token}`,
+                        'x-year': '2025'
+                    }
+                });
+
+                const data = await response.json();
+                log(`Status response: ${JSON.stringify(data)}`);
+                
+                if (data.status) {
+                    updateStatus(data.status);
+                }
+            } catch (err) {
+                log(`❌ Error: ${err.message}`);
+            }
+        }
+
+        // Auto-connect on page load
+        window.onload = () => {
+            log('Page loaded. Click "Connect Socket" to start.');
+        };
+    </script>
+</body>
+</html>
+

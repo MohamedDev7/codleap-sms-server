@@ -1,0 +1,57 @@
+{
+	"name": "archive_api",
+	"version": "1.0.0",
+	"description": "",
+	"main": "server.js",
+	"scripts": {
+		"start": "nodemon --ignore baileys_auth/ --ignore uploads/ --ignore tokens/ server.js",
+		"worker": "node start-worker.js",
+		"worker:dev": "nodemon start-worker.js",
+		"queue:status": "node check-queue.js",
+		"queue:clear": "node clear-stalled.js",
+		"test:modem": "node test-modem.js",
+		"test:simple": "node simple-modem-test.js",
+		"test:sms": "node test-sms.js",
+		"debug:gsm": "node debug-gsm.js",
+		"diagnose:sms": "node diagnose-sms-error.js",
+		"test:init": "node test-init-only.js",
+		"test:delivery": "node test-sms-delivery.js",
+		"fix:port": "node fix-port-access.js",
+		"kill:processes": "node kill-processes.js",
+		"build": "ncc build  -o build/lib ./server.js && pkg --target node18-web-x64 -o server.exe ./build/lib/index.js"
+	},
+	"dependencies": {
+		"@sequelize/mssql": "^7.0.0-alpha.46",
+		"@whiskeysockets/baileys": "^6.7.21",
+		"axios": "^1.7.2",
+		"bcryptjs": "^2.4.3",
+		"bree": "^9.2.4",
+		"bullmq": "^5.49.1",
+		"cookie-parser": "^1.4.6",
+		"cors": "^2.8.5",
+		"dotenv": "^16.3.1",
+		"express": "^4.18.2",
+		"jsonwebtoken": "^9.0.2",
+		"libphonenumber-js": "^1.12.31",
+		"multer": "^2.0.2",
+		"mysql2": "^3.11.3",
+		"node-schedule": "^2.1.1",
+		"nodemon": "^3.0.2",
+		"otp-generator": "^4.0.1",
+		"qrcode": "^1.5.4",
+		"sequelize": "^6.37.3",
+		"serialport": "^12.0.0",
+		"serialport-gsm": "^4.0.1",
+		"socket.io": "^4.8.1",
+		"stimulsoft-reports-js": "^2024.3.6",
+		"venom-bot": "^5.3.0"
+	},
+	"author": "",
+	"license": "ISC",
+	"bin": {
+		"execute": "server.js"
+	},
+	"devDependencies": {
+		"@vercel/ncc": "latest"
+	}
+}
